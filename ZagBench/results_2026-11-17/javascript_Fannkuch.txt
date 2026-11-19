@@ -1,0 +1,3 @@
+Starting Fannkuch benchmark ...
+Fannkuch: n=2 mean: 329195us stdDev: 9171us (2.8%) min: 320024us 1stQ: 320024us median: 329195us 3rdQ: 338365us max: 338365us
+exit=0 wall=1s

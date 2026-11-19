@@ -1,0 +1,3 @@
+Starting StressGC benchmark ...
+StressGC: n=10 mean: 23798us stdDev: 6931us (29.1%) min: 18759us 1stQ: 19352us median: 19930us 3rdQ: 26544us max: 41841us
+exit=0 wall=1s

@@ -1,0 +1,12 @@
+[
+  { "label": "ZagBench: all 48 (logs)", "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1" },
+  { "label": "ZagBench: Java (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs java" },
+  { "label": "ZagBench: Python (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs python" },
+  { "label": "ZagBench: JavaScript (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs javascript" },
+  { "label": "ZagBench: Ruby (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs ruby" }
+]

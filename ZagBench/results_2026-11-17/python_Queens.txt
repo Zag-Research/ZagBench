@@ -1,0 +1,3 @@
+Starting Queens benchmark ...
+Queens: n=10 mean: 3662415us stdDev: 723953us (19.8%) min: 1999968us 1stQ: 3283072us median: 3970520us 3rdQ: 4212520us max: 4361274us
+exit=0 wall=37s

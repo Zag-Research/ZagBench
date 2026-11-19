@@ -1,0 +1,3 @@
+Starting DataFrame benchmark ...
+DataFrame: n=10 mean: 601169us stdDev: 208495us (34.7%) min: 426518us 1stQ: 437752us median: 443496us 3rdQ: 865129us max: 948618us
+exit=0 wall=7s

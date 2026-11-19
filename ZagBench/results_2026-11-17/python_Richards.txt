@@ -1,0 +1,3 @@
+Starting Richards benchmark ...
+Richards: n=10 mean: 335354us stdDev: 7569us (2.3%) min: 322466us 1stQ: 333192us median: 336149us 3rdQ: 340072us max: 346454us
+exit=0 wall=4s

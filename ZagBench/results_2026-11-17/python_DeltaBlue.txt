@@ -1,0 +1,3 @@
+Starting DeltaBlue benchmark ...
+DeltaBlue: n=10 mean: 3979042us stdDev: 567723us (14.3%) min: 3143638us 1stQ: 3349011us median: 4079203us 3rdQ: 4265044us max: 4966349us
+exit=0 wall=40s

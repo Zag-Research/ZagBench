@@ -1,0 +1,3 @@
+Starting MatrixInversion benchmark ...
+MatrixInversion: n=10 mean: 2892us stdDev: 3427us (118.5%) min: 1564us 1stQ: 1582us median: 1689us 3rdQ: 2036us max: 13153us
+exit=0 wall=0s

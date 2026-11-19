@@ -1,0 +1,3 @@
+Starting NBody benchmark ...
+NBody: n=10 mean: 1764428us stdDev: 224069us (12.7%) min: 1461920us 1stQ: 1669687us median: 1733546us 3rdQ: 1799987us max: 2323215us
+exit=0 wall=18s

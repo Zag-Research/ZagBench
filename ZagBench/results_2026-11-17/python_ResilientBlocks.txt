@@ -1,0 +1,3 @@
+Starting ResilientBlocks benchmark ...
+ResilientBlocks: n=15 mean: 429782us stdDev: 18212us (4.2%) min: 405759us 1stQ: 421265us median: 425032us 3rdQ: 430277us max: 487696us
+exit=0 wall=7s

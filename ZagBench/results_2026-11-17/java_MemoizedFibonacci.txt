@@ -1,0 +1,3 @@
+Starting MemoizedFibonacci benchmark ...
+MemoizedFibonacci: n=10 mean: 1237323us stdDev: 183781us (14.9%) min: 1022794us 1stQ: 1138436us median: 1188542us 3rdQ: 1268061us max: 1645256us
+exit=0 wall=13s

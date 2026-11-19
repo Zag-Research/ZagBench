@@ -1,0 +1,3 @@
+Starting Sieve benchmark ...
+Sieve: n=10 mean: 515064us stdDev: 17895us (3.5%) min: 476994us 1stQ: 504471us median: 512542us 3rdQ: 528979us max: 540447us
+exit=0 wall=5s

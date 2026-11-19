@@ -1,0 +1,192 @@
+--- /c/Users/maish/AppData/Local/Temp/claude/45d9c066b490585a/576f905e-e72b-410d-932e-c67b52d24daa/scratchpad/repos/zagbench/smalltalk/ZagBench/Benchmark.class.st	2026-11-12 13:38:39.108529100 -0500
++++ Benchmark.class.st	2026-11-12 14:03:13.772272700 -0500
+@@ -116,16 +116,19 @@
+ ]
+ 
+ { #category : 'running' }
+-Benchmark >> doRuns: bench [
+-    1 to: mainIterations do: [:i |
+-      self measure: bench
+-    ]
++Benchmark >> doRuns: aBenchmarkClass [
++	"Time mainIterations runs, each on a fresh instance, so no state (such as
++	 BeMemoizedFibonacci's cache or BeStressGC's random generator) carries over
++	 from one timed run to the next. ZagBench fix: the old version reused one
++	 instance, so later runs of stateful benchmarks did less work."
++
++	1 to: mainIterations do: [ :i | self measure: aBenchmarkClass new ]
+ ]
+ 
+ { #category : 'calculating' }
+ Benchmark >> firstQuartile [
+ 
+-	^ times quartiles first
++	^ self quartiles first
+ ]
+ 
+ { #category : 'initialization' }
+@@ -169,13 +172,17 @@
+ { #category : 'calculating' }
+ Benchmark >> max [
+ 
+-	^ times max
++	times isEmpty ifTrue: [ ^ 0 ].
++	^ self sortedTimes last
+ ]
+ 
+ { #category : 'calculating' }
+ Benchmark >> mean [
++	"Exact mean run time in microseconds (an Integer or a Fraction).
++	 ZagBench fix: was `total // mainIterations`, which truncated."
+ 
+-	^ total // mainIterations
++	times isEmpty ifTrue: [ ^ 0 ].
++	^ total / times size
+ ]
+ 
+ { #category : 'running' }
+@@ -198,13 +205,14 @@
+ { #category : 'calculating' }
+ Benchmark >> median [
+ 
+-	^ times quartiles second
++	^ self quartiles second
+ ]
+ 
+ { #category : 'calculating' }
+ Benchmark >> min [
+ 
+-	^ times min
++	times isEmpty ifTrue: [ ^ 0 ].
++	^ self sortedTimes first
+ ]
+ 
+ { #category : 'reporting' }
+@@ -236,21 +244,21 @@
+ 		<< ': n=';
+ 		<< mainIterations;
+ 		<< ' mean: ';
+-		<< self mean;
++		<< self mean rounded;
+ 		<< 'us stdDev: ';
+-		<< self stdDev asInteger;
++		<< self stdDev rounded;
+ 		<< 'us (';
+-		<< (self stdDev / self mean * 100 printShowingDecimalPlaces: 1);
++		<< (self stdDevPercent printShowingDecimalPlaces: 1);
+ 		<< '%) min: ';
+ 		<< self min;
+ 		<< 'us 1stQ: ';
+-		<< self firstQuartile;
++		<< self firstQuartile rounded;
+ 		<< 'us ';
+ 		<< ' median: ';
+-		<< self median;
++		<< self median rounded;
+ 		<< 'us ';
+ 		<< ' 3rdQ: ';
+-		<< self thirdQuartile;
++		<< self thirdQuartile rounded;
+ 		<< 'us ';
+ 		<< ' max: ';
+ 		<< self max;
+@@ -267,22 +275,95 @@
+ 	WorldMorph doOneCycle.
+ 	Smalltalk garbageCollect.
+ 
+-	self doRuns: benchmarkSuite new.
++	self doRuns: benchmarkSuite.
+ 	self reportBenchmark.
+ 
+ 	ScriptConsole cr
+ ]
+ 
+ { #category : 'calculating' }
+-Benchmark >> stdDev [
++Benchmark >> medianOf: sorted from: start to: stop [
++	"Exact median of sorted[start..stop] (1-based, inclusive). An even count gives the
++	 average of the two middle values (a Fraction such as 11/2). Empty range answers 0."
++
++	| len mid |
++	len := stop - start + 1.
++	len <= 0 ifTrue: [ ^ 0 ].
++	mid := start + (len // 2).
++	len odd ifTrue: [ ^ sorted at: mid ].
++	^ ((sorted at: mid - 1) + (sorted at: mid)) / 2
++]
++
++{ #category : 'calculating' }
++Benchmark >> quartiles [
++	"Answer { Q1. median. Q3 } of the run times, using the median-of-halves method:
++	 split the sorted times at the median; for an odd count the median itself is left
++	 out of both halves. With a single run all three are that run's time.
++
++	 ZagBench fix: this replaces `times quartiles`. No such method exists in ZagBench
++	 or in Pharo 13, and the quartile code that was loaded in the image
++	 (AIMedianAccumulator) picks one position too low: `values at: (n / 2) asInteger`."
++
++	| s n half |
++	s := self sortedTimes.
++	n := s size.
++	n = 0 ifTrue: [ ^ Array with: 0 with: 0 with: 0 ].
++	n < 2 ifTrue: [ ^ Array with: s first with: s first with: s first ].
++	half := n // 2.
++	^ Array
++		  with: (self medianOf: s from: 1 to: half)
++		  with: (self medianOf: s from: 1 to: n)
++		  with: (self medianOf: s from: n - half + 1 to: n)
++]
+ 
+-	^ (totalsq / mainIterations - (total / mainIterations) squared ) sqrt
++{ #category : 'calculating' }
++Benchmark >> sortedTimes [
++	"A sorted copy of the run times (hand-written insertion sort, like the other ports)."
++
++	| s |
++	s := Array new: times size.
++	1 to: times size do: [ :i | s at: i put: (times at: i) ].
++	2 to: s size do: [ :i |
++		| key j |
++		key := s at: i.
++		j := i - 1.
++		[ j >= 1 and: [ (s at: j) > key ] ] whileTrue: [
++			s at: j + 1 put: (s at: j).
++			j := j - 1 ].
++		s at: j + 1 put: key ].
++	^ s
++]
++
++{ #category : 'calculating' }
++Benchmark >> stdDevPercent [
++	"Standard deviation as a percentage of the mean; 0 when the mean is 0
++	 (the old report divided by the mean and failed with ZeroDivide)."
++
++	self mean = 0 ifTrue: [ ^ 0 ].
++	^ self stdDev / self mean * 100
++]
++
++{ #category : 'calculating' }
++Benchmark >> stdDev [
++	"Population standard deviation (divide by n, as in Are We Fast Yet), computed
++	 in two passes: first the mean, then the squared distances from it. In Pharo
++	 the arithmetic is exact (Fractions), so this gives the same value as the old
++	 one-pass formula; it is written this way to match the other language ports,
++	 where the one-pass formula loses accuracy in floating point."
++
++	| n m sumSq |
++	n := times size.
++	n = 0 ifTrue: [ ^ 0 ].
++	m := total / n.
++	sumSq := 0.
++	times do: [ :t | sumSq := sumSq + ((t - m) * (t - m)) ].
++	^ (sumSq / n) sqrt
+ ]
+ 
+ { #category : 'calculating' }
+ Benchmark >> thirdQuartile [
+ 
+-	^ times quartiles third
++	^ self quartiles third
+ ]
+ 
+ { #category : 'accessing' }

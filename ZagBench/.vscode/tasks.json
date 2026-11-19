@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "inputs": [{
+    "id": "bench", "type": "pickString", "description": "Benchmark",
+    "options": ["MemoizedFibonacci", "Fannkuch", "MatrixInversion", "ResilientBlocks", "StressGC", "DataFrame", "Richards", "DeltaBlue", "NBody", "Queens", "Sieve", "Mandelbrot"],
+    "default": "Fannkuch"
+  }],
+  "tasks": [
+    { "label": "ZagBench: Java",       "type": "shell", "options": { "cwd": "${workspaceFolder}/java" },
+      "command": "javac -encoding UTF-8 *.java; java Benchmark ${input:bench}", "problemMatcher": [] },
+    { "label": "ZagBench: Python",     "type": "shell", "options": { "cwd": "${workspaceFolder}/python" },
+      "command": "python benchmark.py ${input:bench}", "problemMatcher": [] },
+    { "label": "ZagBench: JavaScript", "type": "shell", "options": { "cwd": "${workspaceFolder}/javascript" },
+      "command": "node benchmark.js ${input:bench}", "problemMatcher": [] },
+    { "label": "ZagBench: Ruby",       "type": "shell", "options": { "cwd": "${workspaceFolder}/ruby" },
+      "command": "ruby benchmark.rb ${input:bench}", "problemMatcher": [] },
+    { "label": "ZagBench: all 48 (logs)", "type": "shell", "options": { "cwd": "${workspaceFolder}" },
+      "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1", "problemMatcher": [] }
+  ]
+}
