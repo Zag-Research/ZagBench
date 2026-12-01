@@ -238,10 +238,13 @@ public abstract class Benchmark {
             double[] st  = statistics(times, timeCount);
             double   pct = (st[0] > 0.0) ? (st[1] / st[0] * 100.0) : 0.0;
             System.out.printf(
-                "%s: n=%d mean: %dus stdDev: %dus (%.1f%%) min: %dus 1stQ: %dus median: %dus 3rdQ: %dus max: %dus%n",
+                "%s:XX n=%d mean: %dus stdDev: %dus (%.1f%%) min: %dus 1stQ: %dus median: %dus 3rdQ: %dus max: %dus",
                 name, numIterations, roundUs(st[0]), roundUs(st[1]), pct,
                 roundUs(st[2]), roundUs(st[3]), roundUs(st[4]), roundUs(st[5]), roundUs(st[6])
             );
+            for (int i = 0; i < numIterations; ++i)
+                System.out.printf("%dus ",times[i]);
+            System.out.printf("%n");
         }
     }
 }

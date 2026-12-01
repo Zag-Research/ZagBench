@@ -14,16 +14,16 @@ BENCHES="MemoizedFibonacci Fannkuch MatrixInversion ResilientBlocks StressGC Dat
 for lang in "$@"; do
   case $lang in
     java)       cmd="java Benchmark" ;;
-    python)     cmd="python benchmark.py" ;;
+    python)     cmd="python3 benchmark.py" ;;
     javascript) cmd="node benchmark.js" ;;
     ruby)       cmd="ruby benchmark.rb" ;;
     *)          echo "unknown language: $lang"; continue ;;
   esac
+  out="$R/${lang}_${b}.txt"
   cd "$T/$lang" || continue
   [ -f mnist_test.csv ] || cp "$CSV" mnist_test.csv
   [ "$lang" = java ] && javac -encoding UTF-8 *.java
   for b in $BENCHES; do
-    out="$R/${lang}_${b}.txt"
     start=$(date +%s)
     timeout 1800 $cmd $b > "$out" 2>&1
     rc=$?

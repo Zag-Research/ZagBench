@@ -1,2 +1,4 @@
 *.class
 mnist_test.csv
+logs
+*.pyc
