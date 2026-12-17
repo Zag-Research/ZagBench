@@ -18,7 +18,9 @@ class BeRandomTreeNode
   end
 
   # Approximate Pharo's liveNodes: direct children + self
-  def live_nodes = @children.length + 1
+  def live_nodes
+    @children.length + 1
+  end
 
   # Iterative DFS – avoids stack overflow on large trees
   def all_nodes

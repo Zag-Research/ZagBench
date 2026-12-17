@@ -28,8 +28,12 @@ require_relative 'benchmark'
 
 # ZagBench: sizes from BeQueens.class.st: each inner iteration solves 8-queens once.
 class BeQueens < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 30_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    30_000
+  end
 
   def initialize
     @free_maxs  = nil

@@ -7,8 +7,12 @@
 require_relative 'benchmark'
 
 class BeFannkuch < Benchmark
-  def self.main_iterations  = 2
-  def self.inner_iterations = 10
+  def self.main_iterations
+    2
+  end
+  def self.inner_iterations
+    10
+  end
 
   # Verification table (checksum, max_flips) for n = 1..11, indexed by n-1
   EXPECTED = [

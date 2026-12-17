@@ -7,8 +7,12 @@ require_relative 'benchmark'
 require_relative 'be_int_map'
 
 class BeMemoizedFibonacci < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 250_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    250_000
+  end
 
   def initialize
     @cache = BeIntMap.new   # hand-rolled, same algorithm in all ports

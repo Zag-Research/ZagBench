@@ -10,16 +10,24 @@
 require_relative 'benchmark'
 
 class BeDataFrame < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 500
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    500
+  end
 
   def initialize
     @column_names = []
     @rows         = []
   end
 
-  def num_columns = @column_names.length
-  def num_rows    = @rows.length
+  def num_columns
+    @column_names.length
+  end
+  def num_rows
+    @rows.length
+  end
 
   def inner_benchmark_loop(inner_iterations)
     _load_data_frame(inner_iterations)

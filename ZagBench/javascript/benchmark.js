@@ -2,7 +2,10 @@
 // ZagBench – Benchmark base class, Run timer and command-line entry point
 // (JavaScript port of Benchmark.class.st; same layout as java/Benchmark.java).
 //
-// Usage: node benchmark.js <BenchmarkName> [numIterations [innerIterations]]
+// Usage: node benchmark.js <BenchmarkName> [numIterations [innerIterations]] [--warmup=N]
+//
+// --warmup=N runs the benchmark N extra times first, untimed, so JIT compilation
+// and other start-up effects are over before the timed runs (default 0).
 //
 // Example:
 //   node benchmark.js MemoizedFibonacci
@@ -33,14 +36,22 @@ class Benchmark {
   // -------------------------------------------------------------------------
 
   static main(args) {
-    if (args.length < 1) {
+    // Optional flag --warmup=N (anywhere); everything else is positional.
+    let warmup = 0;
+    const pos = [];
+    for (const a of args) {
+      if (a.startsWith('--warmup=')) warmup = Benchmark.parseWhole(a.substring(9), '--warmup', 0);
+      else pos.push(a);
+    }
+    if (pos.length < 1) {
       Benchmark.printUsage();
       process.exit(1);
     }
 
-    const run = new Run(args[0]);
-    if (args.length > 1) run.setNumIterations(Benchmark.parsePositive(args[1], 'num-iterations'));
-    if (args.length > 2) run.setInnerIterations(Benchmark.parsePositive(args[2], 'inner-iter'));
+    const run = new Run(pos[0]);
+    if (pos.length > 1) run.setNumIterations(Benchmark.parsePositive(pos[1], 'num-iterations'));
+    if (pos.length > 2) run.setInnerIterations(Benchmark.parsePositive(pos[2], 'inner-iter'));
+    run.setWarmupIterations(warmup);
 
     run.runBenchmark();
     run.printTotal();
@@ -48,8 +59,13 @@ class Benchmark {
 
   // Parse a whole number >= 1, or print usage and exit 1.
   static parsePositive(s, what) {
-    if (!/^\d+$/.test(s) || parseInt(s, 10) < 1) {
-      process.stdout.write(`Error: ${what} must be a whole number >= 1, got '${s}'\n`);
+    return Benchmark.parseWhole(s, what, 1);
+  }
+
+  // Parse a whole number >= min, or print usage and exit 1.
+  static parseWhole(s, what, min) {
+    if (!/^\d+$/.test(s) || parseInt(s, 10) < min) {
+      process.stdout.write(`Error: ${what} must be a whole number >= ${min}, got '${s}'\n`);
       Benchmark.printUsage();
       process.exit(1);
     }
@@ -66,7 +82,7 @@ class Benchmark {
   }
 
   static printUsage() {
-    process.stdout.write('Usage: node benchmark.js <benchmark> [num-iterations [inner-iter]]\n');
+    process.stdout.write('Usage: node benchmark.js <benchmark> [num-iterations [inner-iter]] [--warmup=N]\n');
     process.stdout.write('\n');
     process.stdout.write('  benchmark  BeMemoizedFibonacci | BeFannkuch | BeMatrixInversion |\n');
     process.stdout.write('             BeResilientBlocks   | BeStressGC | BeDataFrame       |\n');
@@ -177,11 +193,13 @@ class Run {
     this._name             = name;
     this._numIterations    = null;
     this._innerIterations  = null;
+    this._warmupIterations = 0;     // untimed runs before the timed ones
     this._times            = [];
   }
 
   setNumIterations(n)   { this._numIterations   = n; }
   setInnerIterations(n) { this._innerIterations = n; }
+  setWarmupIterations(n) { this._warmupIterations = n; }
 
   runBenchmark() {
     process.stdout.write(`Starting ${this._name} benchmark ...\n`);
@@ -191,6 +209,15 @@ class Run {
     const ni = this._numIterations   !== null ? this._numIterations   : BenchClass.mainIterations;
     const ii = this._innerIterations !== null ? this._innerIterations : BenchClass.innerIterations;
     this._numIterations = ni;
+
+    if (this._warmupIterations > 0) {
+      process.stdout.write(`Warming up: ${this._warmupIterations} untimed run(s) ...\n`);
+      for (let i = 0; i < this._warmupIterations; i++) {
+        if (!new BenchClass().innerBenchmarkLoop(ii)) {
+          throw new Error('Benchmark failed with incorrect result (warm-up)');
+        }
+      }
+    }
 
     for (let i = 0; i < ni; i++) {
       const bench = new BenchClass(); // fresh instance per run

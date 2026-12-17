@@ -5,8 +5,12 @@ require_relative 'be_random'
 require_relative 'be_matrix'
 
 class BeMatrixInversion < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 250
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    250
+  end
 
   SIZE = 10
 

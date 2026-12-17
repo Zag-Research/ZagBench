@@ -2,7 +2,10 @@
 # ZagBench – Benchmark base class, Run timer and command-line entry point
 # (Ruby port of Benchmark.class.st; same layout as java/Benchmark.java).
 #
-# Usage: ruby benchmark.rb <BenchmarkName> [numIterations [innerIterations]]
+# Usage: ruby benchmark.rb <BenchmarkName> [numIterations [innerIterations]] [--warmup=N]
+#
+# --warmup=N runs the benchmark N extra times first, untimed, so start-up effects
+# are over before the timed runs (default 0).
 #
 # Example:
 #   ruby benchmark.rb MemoizedFibonacci
@@ -26,8 +29,12 @@ $LOADED_FEATURES << File.expand_path(__FILE__) if __FILE__ == $PROGRAM_NAME
 
 class Benchmark
   # Override in subclasses for per-benchmark defaults
-  def self.main_iterations  = 10
-  def self.inner_iterations = 250_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    250_000
+  end
 
   # Run the benchmark inner_iterations times; return true on success.
   def inner_benchmark_loop(inner_iterations)
@@ -39,14 +46,25 @@ class Benchmark
   # -------------------------------------------------------------------------
 
   def self.main(args)
-    if args.length < 1
+    # Optional flag --warmup=N (anywhere); everything else is positional.
+    warmup = 0
+    pos = []
+    args.each do |a|
+      if a.start_with?('--warmup=')
+        warmup = parse_whole(a['--warmup='.length..-1], '--warmup', 0)
+      else
+        pos << a
+      end
+    end
+    if pos.length < 1
       print_usage
       exit 1
     end
 
-    run = Run.new(args[0])
-    run.set_num_iterations(parse_positive(args[1], 'num-iterations'))   if args[1]
-    run.set_inner_iterations(parse_positive(args[2], 'inner-iter'))     if args[2]
+    run = Run.new(pos[0])
+    run.set_num_iterations(parse_positive(pos[1], 'num-iterations'))   if pos[1]
+    run.set_inner_iterations(parse_positive(pos[2], 'inner-iter'))     if pos[2]
+    run.set_warmup_iterations(warmup)
 
     run.run_benchmark
     run.print_total
@@ -54,8 +72,13 @@ class Benchmark
 
   # Parse a whole number >= 1, or print usage and exit 1.
   def self.parse_positive(s, what)
-    unless s.match?(/\A\d+\z/) && s.to_i >= 1
-      puts "Error: #{what} must be a whole number >= 1, got '#{s}'"
+    parse_whole(s, what, 1)
+  end
+
+  # Parse a whole number >= min, or print usage and exit 1.
+  def self.parse_whole(s, what, min)
+    unless s.match?(/\A\d+\z/) && s.to_i >= min
+      puts "Error: #{what} must be a whole number >= #{min}, got '#{s}'"
       print_usage
       exit 1
     end
@@ -74,7 +97,7 @@ class Benchmark
   end
 
   def self.print_usage
-    puts "Usage: ruby benchmark.rb <benchmark> [num-iterations [inner-iter]]"
+    puts "Usage: ruby benchmark.rb <benchmark> [num-iterations [inner-iter]] [--warmup=N]"
     puts
     puts "  benchmark  BeMemoizedFibonacci | BeFannkuch | BeMatrixInversion |"
     puts "             BeResilientBlocks   | BeStressGC | BeDataFrame       |"
@@ -121,11 +144,19 @@ class Benchmark
       @name             = name
       @num_iterations   = nil
       @inner_iterations = nil
+      @warmup_iterations = 0 # untimed runs before the timed ones
       @times            = []
     end
 
-    def set_num_iterations(n)   = @num_iterations   = n
-    def set_inner_iterations(n) = @inner_iterations = n
+    def set_num_iterations(n)
+      @num_iterations   = n
+    end
+    def set_inner_iterations(n)
+      @inner_iterations = n
+    end
+    def set_warmup_iterations(n)
+      @warmup_iterations = n
+    end
 
     def run_benchmark
       puts "Starting #{@name} benchmark ..."
@@ -135,6 +166,16 @@ class Benchmark
       ni = @num_iterations   || bench_class.main_iterations
       ii = @inner_iterations || bench_class.inner_iterations
       @num_iterations = ni
+
+      if @warmup_iterations > 0
+        puts "Warming up: #{@warmup_iterations} untimed run(s) ..."
+        $stdout.flush
+        @warmup_iterations.times do
+          unless bench_class.new.inner_benchmark_loop(ii)
+            raise "Benchmark failed with incorrect result (warm-up)"
+          end
+        end
+      end
 
       ni.times do
         bench = bench_class.new # fresh instance per run

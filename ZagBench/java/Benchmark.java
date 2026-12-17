@@ -3,7 +3,10 @@
  * (Java port of Benchmark.class.st).
  *
  * Usage:
- *   java Benchmark <BenchmarkName> [numIterations [innerIterations]]
+ *   java Benchmark <BenchmarkName> [numIterations [innerIterations]] [--warmup=N]
+ *
+ * --warmup=N runs the benchmark N extra times first, untimed, so JIT compilation
+ * and other start-up effects are over before the timed runs (default 0).
  *
  * Example:
  *   java Benchmark MemoizedFibonacci
@@ -38,14 +41,23 @@ public abstract class Benchmark {
     // =======================================================================
 
     public static void main(String[] args) {
-        if (args.length < 1) {
+        // Optional flag --warmup=N (anywhere); everything else is positional.
+        int warmup = 0;
+        String[] pos = new String[args.length];
+        int np = 0;
+        for (String a : args) {
+            if (a.startsWith("--warmup=")) warmup = parseWhole(a.substring(9), "--warmup", 0);
+            else pos[np++] = a;
+        }
+        if (np < 1) {
             printUsage();
             System.exit(1);
         }
 
-        Run run = new Run(args[0]);
-        if (args.length > 1) run.setNumIterations(parsePositive(args[1], "num-iterations"));
-        if (args.length > 2) run.setInnerIterations(parsePositive(args[2], "inner-iter"));
+        Run run = new Run(pos[0]);
+        if (np > 1) run.setNumIterations(parsePositive(pos[1], "num-iterations"));
+        if (np > 2) run.setInnerIterations(parsePositive(pos[2], "inner-iter"));
+        run.setWarmupIterations(warmup);
 
         run.runBenchmark();
         run.printTotal();
@@ -53,14 +65,19 @@ public abstract class Benchmark {
 
     /** Parse a whole number >= 1, or print usage and exit 1. */
     private static int parsePositive(String s, String what) {
-        int n = 0;
+        return parseWhole(s, what, 1);
+    }
+
+    /** Parse a whole number >= min, or print usage and exit 1. */
+    private static int parseWhole(String s, String what, int min) {
+        int n = -1;
         try {
             n = Integer.parseInt(s);
         } catch (NumberFormatException e) {
-            n = 0;
+            n = -1;
         }
-        if (n < 1) {
-            System.out.println("Error: " + what + " must be a whole number >= 1, got '" + s + "'");
+        if (n < min || !s.matches("\\d+")) {
+            System.out.println("Error: " + what + " must be a whole number >= " + min + ", got '" + s + "'");
             printUsage();
             System.exit(1);
         }
@@ -100,7 +117,7 @@ public abstract class Benchmark {
     }
 
     private static void printUsage() {
-        System.out.println("Usage: java Benchmark <benchmark> [num-iterations [inner-iter]]");
+        System.out.println("Usage: java Benchmark <benchmark> [num-iterations [inner-iter]] [--warmup=N]");
         System.out.println();
         System.out.println("  benchmark  BeMemoizedFibonacci | BeFannkuch | BeMatrixInversion |");
         System.out.println("             BeResilientBlocks   | BeStressGC | BeDataFrame       |");
@@ -116,6 +133,7 @@ public abstract class Benchmark {
         private final String name;
         private int    numIterations;   // -1 = use benchmark default
         private int    innerIterations; // -1 = use benchmark default
+        private int    warmupIterations; // untimed runs before the timed ones (default 0)
         private long[] times;
         private int    timeCount;
 
@@ -127,6 +145,7 @@ public abstract class Benchmark {
 
         public void setNumIterations(int n)   { this.numIterations   = n; }
         public void setInnerIterations(int n) { this.innerIterations = n; }
+        public void setWarmupIterations(int n) { this.warmupIterations = n; }
 
         // -----------------------------------------------------------------------
         // Public API
@@ -141,6 +160,16 @@ public abstract class Benchmark {
             int ni = (numIterations   >= 0) ? numIterations   : bench.mainIterations();
             int ii = (innerIterations >= 0) ? innerIterations : bench.innerIterations();
             numIterations = ni;
+
+            if (warmupIterations > 0) {
+                System.out.println("Warming up: " + warmupIterations + " untimed run(s) ...");
+                System.out.flush();
+                for (int i = 0; i < warmupIterations; i++) {
+                    if (!createBenchmark(name).innerBenchmarkLoop(ii)) {
+                        throw new RuntimeException("Benchmark failed with incorrect result (warm-up)");
+                    }
+                }
+            }
 
             times     = new long[ni];
             timeCount = 0;

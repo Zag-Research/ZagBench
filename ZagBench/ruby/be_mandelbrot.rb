@@ -48,8 +48,12 @@ require_relative 'benchmark'
 # ZagBench: AWFY's mandelbrot() kept verbatim; sizes (10 x 466) and the check
 # table come from BeMandelbrot.class.st (AWFY only checks 500, 750 and 1).
 class BeMandelbrot < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 466
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    466
+  end
 
   def inner_benchmark_loop(inner_iterations)
     verify(mandelbrot(inner_iterations), inner_iterations)

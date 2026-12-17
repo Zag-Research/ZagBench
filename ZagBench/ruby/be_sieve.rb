@@ -29,8 +29,12 @@ require_relative 'benchmark'
 # ZagBench: Sieve of Eratosthenes. Sizes from BeSieve.class.st: inner_iterations is
 # the sieve size (one sieve of 12,500,000 flags), not a repeat count as in AWFY.
 class BeSieve < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 12_500_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    12_500_000
+  end
 
   def inner_benchmark_loop(inner_iterations)
     flags = Array.new(inner_iterations, true)

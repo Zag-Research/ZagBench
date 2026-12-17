@@ -667,8 +667,12 @@ REQUIRED           = Strength.of(SYM_REQUIRED)
 # ZagBench: sizes from BeDeltaBlue.class.st. Each inner iteration runs
 # chain_test(100) and projection_test(100); both raise if a constraint fails.
 class BeDeltaBlue < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 715
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    715
+  end
 
   def inner_benchmark_loop(inner_iterations)
     inner_iterations.times do

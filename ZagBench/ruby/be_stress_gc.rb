@@ -8,8 +8,12 @@ require_relative 'be_random'
 require_relative 'be_random_tree_node'
 
 class BeStressGC < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 10_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    10_000
+  end
 
   NODE_COUNT   = 1000
   MAX_CHILDREN = 4

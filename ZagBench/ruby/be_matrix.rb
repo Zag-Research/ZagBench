@@ -19,10 +19,14 @@ class BeMatrix
     new(data.length, data)
   end
 
-  def n = @n
+  def n
+    @n
+  end
 
   # 1-based accessors
-  def at(row, col)               = @data[row - 1][col - 1]
+  def at(row, col)
+    @data[row - 1][col - 1]
+  end
   def at_put(row, col, value)    ; @data[row - 1][col - 1] = value ; end
 
   # Gauss-Jordan inversion (no partial pivoting, matches Pharo original).

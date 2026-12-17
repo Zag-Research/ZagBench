@@ -433,8 +433,12 @@ end
 # simulation; Scheduler#start returns true only if the packet and hold counts
 # are correct (23246 / 9297).
 class BeRichards < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 10
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    10
+  end
 
   def inner_benchmark_loop(inner_iterations)
     ok = true

@@ -1,12 +1,168 @@
 [
-  { "label": "ZagBench: all 48 (logs)", "cwd": "$ZED_WORKTREE_ROOT",
-    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1" },
-  { "label": "ZagBench: Java (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
-    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs java" },
-  { "label": "ZagBench: Python (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
-    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs python" },
-  { "label": "ZagBench: JavaScript (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
-    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs javascript" },
-  { "label": "ZagBench: Ruby (all 12)", "cwd": "$ZED_WORKTREE_ROOT",
-    "command": "powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Langs ruby" }
+  {
+    "label": "ZagBench: Java - all 12 benchmarks",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "java"
+    ]
+  },
+  {
+    "label": "ZagBench: JavaScript - all 12 benchmarks",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "javascript"
+    ]
+  },
+  {
+    "label": "ZagBench: Python - all 12 benchmarks",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "python"
+    ]
+  },
+  {
+    "label": "ZagBench: Ruby - all 12 benchmarks",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "ruby"
+    ]
+  },
+  {
+    "label": "ZagBench: all languages - all 12 benchmarks",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1"
+    ]
+  },
+  {
+    "label": "ZagBench: Java - 20 runs x 10 repeats, 5 warm-up",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "java",
+      "-Runs",
+      "20",
+      "-Repeat",
+      "10",
+      "-Warmup",
+      "5"
+    ]
+  },
+  {
+    "label": "ZagBench: JavaScript - 20 runs x 10 repeats, 5 warm-up",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "javascript",
+      "-Runs",
+      "20",
+      "-Repeat",
+      "10",
+      "-Warmup",
+      "5"
+    ]
+  },
+  {
+    "label": "ZagBench: Python - 20 runs x 10 repeats, 5 warm-up",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "python",
+      "-Runs",
+      "20",
+      "-Repeat",
+      "10",
+      "-Warmup",
+      "5"
+    ]
+  },
+  {
+    "label": "ZagBench: Ruby - 20 runs x 10 repeats, 5 warm-up",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Langs",
+      "ruby",
+      "-Runs",
+      "20",
+      "-Repeat",
+      "10",
+      "-Warmup",
+      "5"
+    ]
+  },
+  {
+    "label": "ZagBench: all languages - 20 runs x 10 repeats, 5 warm-up",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "command": "powershell",
+    "args": [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "./run_all.ps1",
+      "-Runs",
+      "20",
+      "-Repeat",
+      "10",
+      "-Warmup",
+      "5"
+    ]
+  }
 ]

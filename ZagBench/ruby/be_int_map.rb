@@ -52,7 +52,9 @@ class BeIntMap
     @count    += 1
   end
 
-  def size = @count
+  def size
+    @count
+  end
 
   private
 

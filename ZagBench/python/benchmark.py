@@ -3,7 +3,10 @@
 ZagBench – Benchmark base class, Run timer and command-line entry point
 (Python port of Benchmark.class.st; same layout as java/Benchmark.java).
 
-Usage: python benchmark.py <BenchmarkName> [numIterations [innerIterations]]
+Usage: python benchmark.py <BenchmarkName> [numIterations [innerIterations]] [--warmup=N]
+
+--warmup=N runs the benchmark N extra times first, untimed, so start-up effects
+are over before the timed runs (default 0).
 
 Example:
   python benchmark.py MemoizedFibonacci
@@ -50,34 +53,49 @@ class Benchmark:
 # ---------------------------------------------------------------------------
 
 def _print_usage():
-    print("Usage: python benchmark.py <benchmark> [num-iterations [inner-iter]]")
+    print("Usage: python benchmark.py <benchmark> [num-iterations [inner-iter]] [--warmup=N]")
     print()
     print("  benchmark      BeMemoizedFibonacci | BeFannkuch | BeMatrixInversion |")
     print("                 BeResilientBlocks   | BeStressGC | BeDataFrame       |")
     print("                 BeRichards | BeDeltaBlue | BeNBody | BeQueens | BeSieve | BeMandelbrot")
     print("  num-iterations number of timed runs (default: benchmark default)")
     print("  inner-iter     inner loop count    (default: benchmark default)")
+    print("  --warmup=N     untimed runs before the timed ones (default: 0)")
 
 
 def _parse_positive(s, what):
     """Parse a whole number >= 1, or print usage and exit 1."""
-    if not (s.isascii() and s.isdigit()) or int(s) < 1:
-        print("Error: {} must be a whole number >= 1, got '{}'".format(what, s))
+    return _parse_whole(s, what, 1)
+
+
+def _parse_whole(s, what, minimum):
+    """Parse a whole number >= minimum, or print usage and exit 1."""
+    if not (s.isascii() and s.isdigit()) or int(s) < minimum:
+        print("Error: {} must be a whole number >= {}, got '{}'".format(what, minimum, s))
         _print_usage()
         sys.exit(1)
     return int(s)
 
 
 def main(args):
-    if len(args) < 1:
+    # Optional flag --warmup=N (anywhere); everything else is positional.
+    warmup = 0
+    pos = []
+    for a in args:
+        if a.startswith("--warmup="):
+            warmup = _parse_whole(a[len("--warmup="):], "--warmup", 0)
+        else:
+            pos.append(a)
+    if len(pos) < 1:
         _print_usage()
         sys.exit(1)
 
-    run = Run(args[0])
-    if len(args) > 1:
-        run.set_num_iterations(_parse_positive(args[1], "num-iterations"))
-    if len(args) > 2:
-        run.set_inner_iterations(_parse_positive(args[2], "inner-iter"))
+    run = Run(pos[0])
+    if len(pos) > 1:
+        run.set_num_iterations(_parse_positive(pos[1], "num-iterations"))
+    if len(pos) > 2:
+        run.set_inner_iterations(_parse_positive(pos[2], "inner-iter"))
+    run.set_warmup_iterations(warmup)
 
     run.run_benchmark()
     run.print_total()
@@ -191,6 +209,7 @@ class Run:
         self._name = name
         self._num_iterations = None   # None → use bench class default
         self._inner_iterations = None # None → use bench class default
+        self._warmup_iterations = 0   # untimed runs before the timed ones
         self._times = []
 
     # ------------------------------------------------------------------
@@ -203,6 +222,9 @@ class Run:
     def set_inner_iterations(self, n):
         self._inner_iterations = n
 
+    def set_warmup_iterations(self, n):
+        self._warmup_iterations = n
+
     def run_benchmark(self):
         print("Starting {} benchmark ...".format(self._name), flush=True)
         bench_class = self._load_benchmark_class()
@@ -211,6 +233,12 @@ class Run:
                       else bench_class.MAIN_ITERATIONS
         inner_iters = self._inner_iterations if self._inner_iterations is not None \
                       else bench_class.INNER_ITERATIONS
+
+        if self._warmup_iterations > 0:
+            print("Warming up: {} untimed run(s) ...".format(self._warmup_iterations), flush=True)
+            for _ in range(self._warmup_iterations):
+                if not bench_class().inner_benchmark_loop(inner_iters):
+                    raise RuntimeError("Benchmark failed with incorrect result (warm-up)")
 
         for _ in range(num_iters):
             bench = bench_class()

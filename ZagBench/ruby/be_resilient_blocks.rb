@@ -7,8 +7,12 @@ require_relative 'benchmark'
 require_relative 'be_resilient_list'
 
 class BeResilientBlocks < Benchmark
-  def self.main_iterations  = 15
-  def self.inner_iterations = 2500
+  def self.main_iterations
+    15
+  end
+  def self.inner_iterations
+    2500
+  end
 
   def inner_benchmark_loop(inner_iterations)
     _verify(_evaluate(inner_iterations), inner_iterations)

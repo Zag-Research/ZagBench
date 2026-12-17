@@ -1,0 +1,237 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "bench",
+      "type": "pickString",
+      "description": "Benchmark",
+      "options": [
+        "MemoizedFibonacci",
+        "Fannkuch",
+        "MatrixInversion",
+        "ResilientBlocks",
+        "StressGC",
+        "DataFrame",
+        "Richards",
+        "DeltaBlue",
+        "NBody",
+        "Queens",
+        "Sieve",
+        "Mandelbrot"
+      ],
+      "default": "Fannkuch"
+    },
+    {
+      "id": "runs",
+      "type": "promptString",
+      "description": "Timed runs per process",
+      "default": "20"
+    },
+    {
+      "id": "warmup",
+      "type": "promptString",
+      "description": "Untimed warm-up runs first (0 = none)",
+      "default": "5"
+    },
+    {
+      "id": "repeat",
+      "type": "promptString",
+      "description": "Separate processes per benchmark (repeats)",
+      "default": "10"
+    },
+    {
+      "id": "langs",
+      "type": "promptString",
+      "description": "Languages, comma separated",
+      "default": "java,javascript,python,ruby"
+    },
+    {
+      "id": "benches",
+      "type": "promptString",
+      "description": "Benchmarks, comma separated",
+      "default": "MemoizedFibonacci,Fannkuch,MatrixInversion,ResilientBlocks,StressGC,DataFrame,Richards,DeltaBlue,NBody,Queens,Sieve,Mandelbrot"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "ZagBench 1: Java - one benchmark",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench/java",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "if (Test-Path ../mnist_test.csv) { Copy-Item ../mnist_test.csv . -Force }; javac -encoding UTF-8 *.java; java Benchmark ${input:bench} ${input:runs} --warmup=${input:warmup}",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 1: JavaScript - one benchmark",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench/javascript",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "if (Test-Path ../mnist_test.csv) { Copy-Item ../mnist_test.csv . -Force }; node benchmark.js ${input:bench} ${input:runs} --warmup=${input:warmup}",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 1: Python - one benchmark",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench/python",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "if (Test-Path ../mnist_test.csv) { Copy-Item ../mnist_test.csv . -Force }; python benchmark.py ${input:bench} ${input:runs} --warmup=${input:warmup}",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 1: Ruby - one benchmark",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench/ruby",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "if (Test-Path ../mnist_test.csv) { Copy-Item ../mnist_test.csv . -Force }; ruby benchmark.rb ${input:bench} ${input:runs} --warmup=${input:warmup}",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 2: Java - all 12 benchmarks",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1 -Langs java",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 2: JavaScript - all 12 benchmarks",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1 -Langs javascript",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 2: Python - all 12 benchmarks",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1 -Langs python",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 2: Ruby - all 12 benchmarks",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1 -Langs ruby",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 3: all languages - all 12 benchmarks",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "ZagBench 4: repeated runs with warm-up (choose everything)",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/ZagBench",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ]
+        }
+      },
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run_all.ps1 -Langs ${input:langs} -Benches ${input:benches} -Runs ${input:runs} -Warmup ${input:warmup} -Repeat ${input:repeat}",
+      "problemMatcher": []
+    }
+  ]
+}

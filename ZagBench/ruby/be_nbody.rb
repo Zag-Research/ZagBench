@@ -164,8 +164,12 @@ end
 
 # ZagBench: sizes from BeNBody.class.st: one system, inner_iterations advance(0.01) steps.
 class BeNBody < Benchmark
-  def self.main_iterations  = 10
-  def self.inner_iterations = 250_000
+  def self.main_iterations
+    10
+  end
+  def self.inner_iterations
+    250_000
+  end
 
   def inner_benchmark_loop(inner_iterations)
     system = NBodySystem.new
